@@ -9,6 +9,7 @@ const client = await create({
 console.log('Bot siap!');
 
 const MAKS_RIWAYAT = 10;
+const KATEGORI = /^\/%(umum|akademik|matkul|teknologi)(\s|$)/i;
 const perintah = (teks, nama) => new RegExp(`^/%${nama}(\\s|$)`, 'i').test(teks);
 
 client.onMessage(async (message) => {
@@ -18,12 +19,14 @@ client.onMessage(async (message) => {
   const chat = message.from;
   const balas = (isi) => client.reply(chat, isi, message.id);
 
-  if (perintah(teks, 'umum')) {
-    const pertanyaan = teks.replace(/^\/%umum/i, '').trim();
+  const cocok = teks.match(KATEGORI);
+  if (cocok) {
+    const kategori = cocok[1].toLowerCase();
+    const pertanyaan = teks.slice(cocok[0].length).trim();
     if (pertanyaan) await balas('⏳ Sebentar, sedang dipikirkan...');
 
     const hasil = await tanya({
-      kategori: 'umum',
+      kategori,
       pertanyaan,
       riwayat: ambil(chat, MAKS_RIWAYAT),
     });
