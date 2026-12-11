@@ -1,12 +1,14 @@
 import { create } from '@open-wa/wa-automate';
+import { tampilkanSiap } from './banner.mjs';
 import { tanya } from './gemini.mjs';
 import { simpan, ambil, pertanyaanTerakhir, hapus } from './riwayat.mjs';
+import { MENU } from './menu.mjs';
 
 const client = await create({
   sessionId: process.env.SESSION_ID ?? 'my-bot',
   executablePath: '/usr/bin/chromium',
 });
-console.log('Bot siap!');
+tampilkanSiap();
 
 const MAKS_RIWAYAT = 10;
 const MAKS_BYTE = 10 * 1024 * 1024; // 10 MB
@@ -21,6 +23,7 @@ client.onMessage(async (message) => {
   const teks = (message.caption || message.body || '').trim();
   const chat = message.from;
   const balas = (isi) => client.reply(chat, isi, message.id);
+  if (perintah(teks, 'menu')) return balas(MENU);
 
   if (perintah(teks, 'tanya')) {
     const pertanyaan = teks.replace(/^\/%tanya/i, '').trim();
