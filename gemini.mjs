@@ -21,6 +21,10 @@ const INSTRUKSI = {
     'Sebutkan jika informasinya cepat berubah.',
 };
 
+const INSTRUKSI_BERKAS =
+  'Pengguna melampirkan sebuah file. Jawab berdasarkan isi file itu. ' +
+  'Jika file berupa gambar, lihat dan deskripsikan gambarnya langsung. Untuk dokumen, jika jawabannya tidak ada di dalamnya, katakan terus terang tanpa mengarang.';
+
 // Gemini memakai **tebal** dan # judul; WhatsApp memakai *tebal*
 function rapikan(teks) {
   return teks
@@ -28,7 +32,8 @@ function rapikan(teks) {
     .replace(/^#{1,6}\s*(.+)$/gm, '*$1*');
 }
 
-export async function tanya({ kategori = 'umum', pertanyaan, riwayat = [] }) {
+// berkas (opsional): { mimeType, data } dengan data berupa base64
+export async function tanya({ kategori = 'umum', pertanyaan, riwayat = [], berkas = null }) {
   if (!pertanyaan || !pertanyaan.trim()) {
     return {
       ok: false,
@@ -36,11 +41,17 @@ export async function tanya({ kategori = 'umum', pertanyaan, riwayat = [] }) {
     };
   }
 
-  const contents = [
-    ...riwayat,
-    { role: 'user', parts: [{ text: pertanyaan.trim() }] },
-  ];
-  const systemInstruction = `${DASAR} ${INSTRUKSI[kategori] ?? INSTRUKSI.umum}`;
+  const bagian = [{ text: pertanyaan.trim() }];
+  if (berkas) {
+    bagian.push({ inlineData: { mimeType: berkas.mimeType, data: berkas.data } });
+  }
+
+  const contents = [...riwayat, { role: 'user', parts: bagian }];
+  const systemInstruction = [
+    DASAR,
+    INSTRUKSI[kategori] ?? INSTRUKSI.umum,
+    berkas ? INSTRUKSI_BERKAS : '',
+  ].join(' ');
 
   for (let percobaan = 1; percobaan <= 2; percobaan++) {
     try {
