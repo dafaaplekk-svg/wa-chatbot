@@ -9,4 +9,7 @@ export const MENU = `🤖 *BOT KELOMPOK 1*
 
 *Riwayat*
 /%riwayat - lihat pertanyaan terakhir
-/%hapus - hapus riwayat chat ini`;
+/%hapus - hapus riwayat chat ini
+
+*Media*
+/%nobg - hapus background (kirim atau balas gambar)`;
