@@ -18,6 +18,11 @@
   "homepage": "https://github.com/dafaaplekk-svg/wa-chatbot#readme",
   "dependencies": {
     "@google/genai": "^3.8.0",
-    "@open-wa/wa-automate": "^5.15.1"
+    "@imgly/background-removal-node": "^1.4.5",
+    "@open-wa/wa-automate": "^5.15.2"
+  },
+  "allowScripts": {
+    "onnxruntime-node@1.17.3": true,
+    "sharp@0.32.6": true
   }
 }
