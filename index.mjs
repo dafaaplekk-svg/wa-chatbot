@@ -5,6 +5,8 @@ import { simpan, ambil, pertanyaanTerakhir, hapus } from './riwayat.mjs';
 import { MENU } from './menu.mjs';
 import { pasangNotifikasi } from './grup.mjs';
 import { tanganiNobg } from './nobg.mjs';
+import { tanganiVstiker } from './vstiker.mjs';
+import { tanganiStiker } from './stiker.mjs';
 
 const client = await create({
   sessionId: process.env.SESSION_ID ?? 'my-bot',
@@ -28,6 +30,8 @@ client.onMessage(async (message) => {
   const balas = (isi) => client.reply(chat, isi, message.id);
   if (perintah(teks, 'menu')) return balas(MENU);
   if (perintah(teks, 'nobg')) return tanganiNobg({ client, message, balas });
+  if (perintah(teks, 'vstiker')) return tanganiVstiker({ client, message, balas });
+  if (perintah(teks, 'stiker')) return tanganiStiker({ client, message, balas, teks });
 
   if (perintah(teks, 'tanya')) {
     const pertanyaan = teks.replace(/^\/%tanya/i, '').trim();
